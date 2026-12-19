@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #F3F0E8;
@@ -207,9 +208,28 @@
       width: 100%; max-width: 520px;
       border-radius: 18px 18px 0 0;
       padding: 18px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
+    /* AREA STRUK */
+    #receiptPaper {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1px dashed #999;
+      padding: 16px;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .rc-center { text-align: center; }
+    .rc-title { font-size: 16px; font-weight: 800; letter-spacing: 1px; margin-bottom: 2px; }
+    .rc-hr { border: none; border-top: 1px dashed #444; margin: 8px 0; }
+    .rc-row { display: flex; justify-content: space-between; gap: 8px; }
+    .rc-item { margin-bottom: 6px; }
+    .rc-item-name { font-weight: 700; }
     .toast {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
       background: var(--dark); color: #fff;
@@ -220,6 +240,19 @@
     .toast.show { opacity: 1; }
     .filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
     .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; }
+    @media print {
+      body * { visibility: hidden; }
+      #receiptPaper, #receiptPaper * { visibility: visible; }
+      #receiptPaper {
+        position: fixed;
+        left: 0; top: 0;
+        border: none;
+        width: 58mm;
+        max-width: 58mm;
+        padding: 4px;
+        margin: 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -254,12 +287,12 @@
       <div class="row-2">
         <div>
           <label>Nama Pelanggan</label>
-          <input type="text" id="inpPelanggan" list="listPelanggan" placeholder="Umum / Nama" />
+          <input type="text" id="inpPelanggan" list="listPelanggan" placeholder="Pilih / ketik nama" oninput="autoFillPelanggan()" />
           <datalist id="listPelanggan"></datalist>
         </div>
         <div>
           <label>No. WhatsApp</label>
-          <input type="tel" id="inpWa" placeholder="08xxxxxxxxxx" />
+          <input type="tel" id="inpWa" placeholder="Otomatis / 08xxx" />
         </div>
       </div>
       <div class="row-2">
@@ -284,7 +317,8 @@
       <!-- FORM BANNER -->
       <div id="formBanner">
         <label>Nama / Judul Banner</label>
-        <input type="text" id="bNama" placeholder="Contoh: Spanduk Warung Makan" />
+        <input type="text" id="bNama" list="listBannerItems" placeholder="Contoh: Spanduk Warung Makan" oninput="autoFillBannerHarga()" />
+        <datalist id="listBannerItems"></datalist>
         <div class="row-3">
           <div>
             <label>Panjang (m)</label>
@@ -322,7 +356,8 @@
       <!-- FORM SATUAN -->
       <div id="formSatuan" class="hidden">
         <label>Nama Barang / Jasa</label>
-        <input type="text" id="sNama" placeholder="Contoh: Art Paper 260 A3+ / Stiker" />
+        <input type="text" id="sNama" list="listSatuanItems" placeholder="Pilih / ketik item" oninput="autoFillSatuanHarga()" />
+        <datalist id="listSatuanItems"></datalist>
         <div class="row-2">
           <div>
             <label>Qty</label>
@@ -330,7 +365,7 @@
           </div>
           <div>
             <label>Harga Satuan (Rp)</label>
-            <input type="number" id="sHarga" placeholder="5000" />
+            <input type="number" id="sHarga" placeholder="Otomatis / ketik" />
           </div>
         </div>
         <label>Finishing Tambahan (opsional, per item)</label>
@@ -406,7 +441,7 @@
   <div class="modal-box">
     <div class="card-title">
       <span>Catat Pembayaran Piutang</span>
-      <button class="btn btn-outline btn-sm" onclick="closeModal()">Tutup</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalCicilan')">Tutup</button>
     </div>
     <div id="modalInfo" class="nota-meta"></div>
     <label>Nominal Bayar (Rp)</label>
@@ -420,6 +455,21 @@
     <label>Catatan</label>
     <input type="text" id="mCatatan" placeholder="Contoh: Cicilan ke-2 / Pelunasan" />
     <button class="btn btn-primary" id="btnSimpanCicilan" onclick="simpanCicilan()">Simpan Pembayaran</button>
+  </div>
+</div>
+
+<!-- MODAL STRUK / CETAK -->
+<div id="modalStruk" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>Pratinjau Struk Nota</span>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modalStruk')">Tutup</button>
+    </div>
+    <div id="receiptPaper"></div>
+    <div class="row-2">
+      <button class="btn btn-primary" onclick="downloadStrukPNG()">📥 Unduh PNG (WA)</button>
+      <button class="btn btn-dark" onclick="window.print()">🖨️ Print / PDF</button>
+    </div>
   </div>
 </div>
 
@@ -442,8 +492,11 @@
   let cart = [];
   let allTransaksi = [];
   let allPelanggan = [];
+  let catalogSatuan = {}; // { nama: harga }
+  let catalogBanner = {}; // { nama: hargaPerM2 }
   let currentFilter = 'ALL';
   let activeNota = null;
+  let activeStrukId = '';
 
   document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
 
@@ -469,6 +522,10 @@
     btn.classList.add('active');
   }
 
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
   function setItemMode(mode) {
     document.getElementById('modeBannerBtn').classList.toggle('active', mode === 'banner');
     document.getElementById('modeSatuanBtn').classList.toggle('active', mode === 'satuan');
@@ -477,6 +534,55 @@
   }
 
   function toggleChip(el) { el.classList.toggle('selected'); }
+
+  // AUTO-FILL PELANGGAN
+  function autoFillPelanggan() {
+    const val = document.getElementById('inpPelanggan').value.trim().toLowerCase();
+    const found = allPelanggan.find(p => String(p.nama || '').trim().toLowerCase() === val);
+    if (found && found.no_wa) {
+      document.getElementById('inpWa').value = found.no_wa;
+    }
+  }
+
+  // AUTO-FILL HARGA ITEM
+  function autoFillBannerHarga() {
+    const val = document.getElementById('bNama').value.trim();
+    if (catalogBanner[val]) {
+      document.getElementById('bHarga').value = catalogBanner[val];
+    }
+  }
+
+  function autoFillSatuanHarga() {
+    const val = document.getElementById('sNama').value.trim();
+    if (catalogSatuan[val]) {
+      document.getElementById('sHarga').value = catalogSatuan[val];
+    }
+  }
+
+  function buildCatalogFromHistory() {
+    catalogSatuan = {};
+    catalogBanner = {};
+    // Ambil dari transaksi terlama ke terbaru agar harga terbaru yang dipakai
+    [...allTransaksi].reverse().forEach(t => {
+      try {
+        const items = typeof t.items_json === 'string' ? JSON.parse(t.items_json) : (t.items_json || []);
+        items.forEach(item => {
+          if (!item || !item.nama) return;
+          if (item.mode === 'banner' || (item.desc && item.desc.includes('m²'))) {
+            if (item.unitPrice) catalogBanner[item.nama] = item.unitPrice;
+          } else {
+            const est = item.unitPrice || Math.round((Number(item.subtotal) || 0) / (Number(item.qty) || 1));
+            if (est > 0) catalogSatuan[item.nama] = est;
+          }
+        });
+      } catch (e) {}
+    });
+
+    document.getElementById('listBannerItems').innerHTML = Object.keys(catalogBanner)
+      .map(n => `<option value="${n}">${rp(catalogBanner[n])}/m²</option>`).join('');
+    document.getElementById('listSatuanItems').innerHTML = Object.keys(catalogSatuan)
+      .map(n => `<option value="${n}">${rp(catalogSatuan[n])}</option>`).join('');
+  }
 
   function addBannerItem() {
     const nama = document.getElementById('bNama').value.trim() || 'Banner / Spanduk';
@@ -491,7 +597,8 @@
     const subtotalSatuan = Math.round(luas * harga) + lem + (mata * 500);
     const subtotal = subtotalSatuan * qty;
     const desc = `${p}x${l}m (${luas}m²) @${rp(harga)}${lem ? ' + Lem' : ''}${mata ? ` + ${mata} mata ayam` : ''} × ${qty}`;
-    cart.push({ nama, desc, qty, subtotal });
+    cart.push({ mode: 'banner', nama, desc, qty, unitPrice: harga, subtotal });
+    catalogBanner[nama] = harga;
     document.getElementById('bNama').value = '';
     document.getElementById('bMataAyam').value = 0;
     renderCart();
@@ -512,7 +619,8 @@
     });
     const subtotal = (harga + finTotal) * qty;
     const desc = `${qty} × ${rp(harga)}${finNames.length ? ' + ' + finNames.join(', ') : ''}`;
-    cart.push({ nama, desc, qty, subtotal });
+    cart.push({ mode: 'satuan', nama, desc, qty, unitPrice: harga, subtotal });
+    catalogSatuan[nama] = harga;
     document.getElementById('sNama').value = '';
     document.getElementById('sHarga').value = '';
     document.getElementById('sQty').value = 1;
@@ -521,7 +629,6 @@
 
   function removeCart(i) { cart.splice(i, 1); renderCart(); }
   function clearCart() { cart = []; renderCart(); }
-
   function getCartTotal() { return cart.reduce((s, x) => s + Number(x.subtotal || 0), 0); }
 
   function renderCart() {
@@ -560,6 +667,7 @@
       if (data.status === 'success') {
         allTransaksi = data.transaksi || [];
         allPelanggan = data.pelanggan || [];
+        buildCatalogFromHistory();
         renderSummary();
         renderTransaksi();
         renderPelanggan();
@@ -652,7 +760,8 @@
           </div>
           <div class="nota-actions">
             ${Number(t.sisa) > 0 ? `<button class="btn btn-primary btn-sm" onclick="openCicilan('${t.id_nota}')">+ Bayar</button>` : ''}
-            <button class="btn btn-wa btn-sm" onclick="kirimWA('${t.id_nota}')">Kirim WA</button>
+            <button class="btn btn-dark btn-sm" onclick="openStruk('${t.id_nota}')">Cetak Struk</button>
+            <button class="btn btn-wa btn-sm" onclick="kirimWA('${t.id_nota}')">Teks WA</button>
           </div>
         </div>
       `;
@@ -661,7 +770,7 @@
 
   function renderPelanggan() {
     document.getElementById('listPelanggan').innerHTML = allPelanggan
-      .map(p => `<option value="${p.nama}">`).join('');
+      .map(p => `<option value="${p.nama}">${p.no_wa || ''}</option>`).join('');
     const el = document.getElementById('listPelangganCards');
     if (!allPelanggan.length) {
       el.innerHTML = '<div class="empty">Belum ada data pelanggan.</div>';
@@ -682,7 +791,6 @@
     document.getElementById('mNominal').value = activeNota.sisa;
     document.getElementById('modalCicilan').classList.remove('hidden');
   }
-  function closeModal() { document.getElementById('modalCicilan').classList.add('hidden'); }
 
   async function simpanCicilan() {
     if (!activeNota) return;
@@ -702,13 +810,70 @@
           catatan: document.getElementById('mCatatan').value.trim()
         })
       });
-      closeModal();
+      closeModal('modalCicilan');
       showToast('Pembayaran tercatat!');
       await loadData();
     } catch (e) {
       showToast('Gagal menyimpan pembayaran');
     } finally {
       btn.disabled = false; btn.textContent = 'Simpan Pembayaran';
+    }
+  }
+
+  // CETAK STRUK / UNDUH PNG
+  function openStruk(idNota) {
+    const t = allTransaksi.find(x => String(x.id_nota) === String(idNota));
+    if (!t) return;
+    activeStrukId = t.id_nota;
+    let itemsHtml = '';
+    try {
+      const items = typeof t.items_json === 'string' ? JSON.parse(t.items_json) : (t.items_json || []);
+      itemsHtml = items.map(i => `
+        <div class="rc-item">
+          <div class="rc-item-name">${i.nama}</div>
+          <div class="rc-row">
+            <span>${i.desc}</span>
+            <span>${rp(i.subtotal)}</span>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {}
+
+    document.getElementById('receiptPaper').innerHTML = `
+      <div class="rc-center">
+        <div class="rc-title">${BIZ.nama.toUpperCase()}</div>
+        <div>${BIZ.alamat}</div>
+        <div>WA/Telp: ${BIZ.telp}</div>
+      </div>
+      <hr class="rc-hr" />
+      <div class="rc-row"><span>Nota:</span><span>${t.id_nota}</span></div>
+      <div class="rc-row"><span>Tgl :</span><span>${String(t.tanggal).slice(0,10)}</span></div>
+      <div class="rc-row"><span>Plg :</span><span>${t.pelanggan}</span></div>
+      <hr class="rc-hr" />
+      ${itemsHtml}
+      <hr class="rc-hr" />
+      <div class="rc-row" style="font-weight:700"><span>TOTAL</span><span>${rp(t.total)}</span></div>
+      <div class="rc-row"><span>DIBAYAR</span><span>${rp(t.dibayar)}</span></div>
+      <div class="rc-row" style="font-weight:700"><span>SISA</span><span>${rp(t.sisa)}</span></div>
+      <div class="rc-row"><span>STATUS</span><span>${t.status.toUpperCase()}</span></div>
+      <hr class="rc-hr" />
+      <div class="rc-center">Terima kasih atas pesanannya!</div>
+    `;
+    document.getElementById('modalStruk').classList.remove('hidden');
+  }
+
+  async function downloadStrukPNG() {
+    const el = document.getElementById('receiptPaper');
+    showToast('Membuat gambar struk...');
+    try {
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF' });
+      const link = document.createElement('a');
+      link.download = `Struk-${activeStrukId || 'SN-Printing'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Struk PNG berhasil diunduh!');
+    } catch (e) {
+      showToast('Gagal membuat gambar struk');
     }
   }
 
