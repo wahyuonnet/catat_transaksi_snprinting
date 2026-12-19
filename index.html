@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111111" />
+  <title>SN Printing — Nota & Piutang</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F0E8;
+      --surface: #FFFFFF;
+      --dark: #111111;
+      --accent: #FF7300;
+      --accent-soft: #FFF1E6;
+      --muted: #6B665D;
+      --border: #E2DDD2;
+      --ok: #15803D;
+      --ok-bg: #DCFCE7;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      padding-bottom: 84px;
+    }
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 16px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-title span { color: var(--accent); }
+    .brand-sub { font-size: 11px; color: #B5AEA1; margin-top: 2px; }
+    .btn-sync {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .stat-val.danger { color: var(--danger); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--dark);
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--dark); color: #fff; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip.selected { background: var(--accent-soft); border-color: var(--accent); color: #C2410C; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--dark); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; width: auto; }
+    .btn-wa { background: #16A34A; color: #fff; }
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-item-title { font-size: 13px; font-weight: 700; }
+    .cart-item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cart-item-price { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .total-box {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-box .amt { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .nota-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .nota-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .nota-id { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .nota-name { font-size: 15px; font-weight: 800; margin: 2px 0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-lunas { background: var(--ok-bg); color: var(--ok); }
+    .badge-dp { background: var(--warn-bg); color: var(--warn); }
+    .badge-piutang { background: var(--danger-bg); color: var(--danger); }
+    .nota-meta { font-size: 12px; color: var(--muted); margin: 8px 0; line-height: 1.5; }
+    .nota-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none;
+      background: none;
+      padding: 11px 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); border-top: 2px solid var(--accent); }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 50;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%; max-width: 520px;
+      border-radius: 18px 18px 0 0;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: var(--dark); color: #fff;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600;
+      z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div>
+      <div class="brand-title">SN <span>PRINTING</span></div>
+      <div class="brand-sub">Jl. Kauman Bokor RT 8 RW 9 Pagedangan Turen • 085158244827</div>
+    </div>
+    <button class="btn-sync" onclick="loadData()">↻ Sync</button>
+  </div>
+</header>
+
+<main>
+  <!-- RINGKASAN -->
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Omzet</div>
+      <div class="stat-val" id="statOmzet">Rp 0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Piutang</div>
+      <div class="stat-val danger" id="statPiutang">Rp 0</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: BUAT NOTA -->
+  <section id="tabBuat">
+    <div class="card">
+      <div class="card-title">Data Pelanggan & Nota</div>
+      <div class="row-2">
+        <div>
+          <label>Nama Pelanggan</label>
+          <input type="text" id="inpPelanggan" list="listPelanggan" placeholder="Umum / Nama" />
+          <datalist id="listPelanggan"></datalist>
+        </div>
+        <div>
+          <label>No. WhatsApp</label>
+          <input type="tel" id="inpWa" placeholder="08xxxxxxxxxx" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div>
+          <label>Tanggal Nota</label>
+          <input type="date" id="inpTanggal" />
+        </div>
+        <div>
+          <label>Jatuh Tempo (Opsional)</label>
+          <input type="date" id="inpJatuhTempo" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tambah Item Cetak / Jasa</div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeBannerBtn" onclick="setItemMode('banner')">📐 Banner (m²)</button>
+        <button class="mode-btn" id="modeSatuanBtn" onclick="setItemMode('satuan')">🧾 Satuan / Art Paper</button>
+      </div>
+
+      <!-- FORM BANNER -->
+      <div id="formBanner">
+        <label>Nama / Judul Banner</label>
+        <input type="text" id="bNama" placeholder="Contoh: Spanduk Warung Makan" />
+        <div class="row-3">
+          <div>
+            <label>Panjang (m)</label>
+            <input type="number" step="0.01" id="bPanjang" placeholder="2" value="1" />
+          </div>
+          <div>
+            <label>Lebar (m)</label>
+            <input type="number" step="0.01" id="bLebar" placeholder="1" value="1" />
+          </div>
+          <div>
+            <label>Harga / m²</label>
+            <input type="number" id="bHarga" value="17000" />
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label>Qty (lbr)</label>
+            <input type="number" id="bQty" value="1" />
+          </div>
+          <div>
+            <label>Lem (Rp 3.000)</label>
+            <select id="bLem">
+              <option value="0">Tanpa Lem</option>
+              <option value="3000">Pakai Lem (+3.000)</option>
+            </select>
+          </div>
+          <div>
+            <label>Mata Ayam (@500)</label>
+            <input type="number" id="bMataAyam" value="0" min="0" />
+          </div>
+        </div>
+        <button class="btn btn-dark" onclick="addBannerItem()">+ Tambah ke Nota</button>
+      </div>
+
+      <!-- FORM SATUAN -->
+      <div id="formSatuan" class="hidden">
+        <label>Nama Barang / Jasa</label>
+        <input type="text" id="sNama" placeholder="Contoh: Art Paper 260 A3+ / Stiker" />
+        <div class="row-2">
+          <div>
+            <label>Qty</label>
+            <input type="number" id="sQty" value="1" min="1" />
+          </div>
+          <div>
+            <label>Harga Satuan (Rp)</label>
+            <input type="number" id="sHarga" placeholder="5000" />
+          </div>
+        </div>
+        <label>Finishing Tambahan (opsional, per item)</label>
+        <div class="chip-group" id="finishingChips">
+          <div class="chip" data-name="Lam. Gloss" data-price="2000" onclick="toggleChip(this)">Lam. Gloss (+2rb)</div>
+          <div class="chip" data-name="Lam. Doff" data-price="3000" onclick="toggleChip(this)">Lam. Doff (+3rb)</div>
+          <div class="chip" data-name="Kisscut" data-price="3000" onclick="toggleChip(this)">Kisscut (+3rb)</div>
+          <div class="chip" data-name="Diecut" data-price="5000" onclick="toggleChip(this)">Diecut (+5rb)</div>
+          <div class="chip" data-name="Potong Manual" data-price="3000" onclick="toggleChip(this)">Potong Manual (+3rb)</div>
+          <div class="chip" data-name="Potong Mesin" data-price="5000" onclick="toggleChip(this)">Potong Mesin (+5rb)</div>
+        </div>
+        <button class="btn btn-dark" onclick="addSatuanItem()">+ Tambah ke Nota</button>
+      </div>
+    </div>
+
+    <!-- KERANJANG -->
+    <div class="card">
+      <div class="card-title">
+        <span>Rincian Nota</span>
+        <button class="btn btn-outline btn-sm" onclick="clearCart()">Reset</button>
+      </div>
+      <div id="cartList"><div class="empty">Belum ada item ditambahkan.</div></div>
+
+      <div class="total-box">
+        <span>TOTAL NOTA</span>
+        <span class="amt" id="cartTotal">Rp 0</span>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label>Jumlah Dibayar Sekarang</label>
+          <input type="number" id="inpDibayar" value="0" min="0" />
+        </div>
+        <div>
+          <label>Metode Pembayaran</label>
+          <select id="inpMetode">
+            <option value="Tunai">Tunai</option>
+            <option value="Transfer">Transfer</option>
+            <option value="QRIS">QRIS</option>
+          </select>
+        </div>
+      </div>
+      <div class="chip-group">
+        <div class="chip" onclick="setBayar('lunas')">Isi Lunas</div>
+        <div class="chip" onclick="setBayar('dp50')">DP 50%</div>
+        <div class="chip" onclick="setBayar('piutang')">Piutang (Rp 0)</div>
+      </div>
+      <label>Catatan</label>
+      <input type="text" id="inpCatatan" placeholder="Catatan tambahan (opsional)" />
+      <button class="btn btn-primary" id="btnSimpanNota" onclick="simpanNota()">Simpan Nota ke Google Sheets</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAFTAR NOTA & PIUTANG -->
+  <section id="tabRiwayat" class="hidden">
+    <input type="text" id="searchNota" placeholder="Cari nama pelanggan atau ID nota..." oninput="renderTransaksi()" />
+    <div class="filter-row">
+      <div class="chip selected" data-filter="ALL" onclick="setFilter(this)">Semua</div>
+      <div class="chip" data-filter="BELUM" onclick="setFilter(this)">Belum Lunas</div>
+      <div class="chip" data-filter="Lunas" onclick="setFilter(this)">Lunas</div>
+    </div>
+    <div id="listTransaksi"><div class="empty">Memuat data...</div></div>
+  </section>
+
+  <!-- TAB 3: PELANGGAN -->
+  <section id="tabPelanggan" class="hidden">
+    <div id="listPelangganCards"><div class="empty">Memuat data...</div></div>
+  </section>
+</main>
+
+<!-- MODAL CICILAN -->
+<div id="modalCicilan" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>Catat Pembayaran Piutang</span>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Tutup</button>
+    </div>
+    <div id="modalInfo" class="nota-meta"></div>
+    <label>Nominal Bayar (Rp)</label>
+    <input type="number" id="mNominal" min="1" />
+    <label>Metode Pembayaran</label>
+    <select id="mMetode">
+      <option value="Tunai">Tunai</option>
+      <option value="Transfer">Transfer</option>
+      <option value="QRIS">QRIS</option>
+    </select>
+    <label>Catatan</label>
+    <input type="text" id="mCatatan" placeholder="Contoh: Cicilan ke-2 / Pelunasan" />
+    <button class="btn btn-primary" id="btnSimpanCicilan" onclick="simpanCicilan()">Simpan Pembayaran</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('tabBuat', this)">+ Buat Nota</button>
+  <button class="nav-btn" onclick="switchTab('tabRiwayat', this)">Nota & Piutang</button>
+  <button class="nav-btn" onclick="switchTab('tabPelanggan', this)">Pelanggan</button>
+</nav>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbw96hEHaasWyCcACq7naBuUasL-KHWUHcDChukoJgCslAlZAL8xzb1l3DdEy85oI8w7/exec';
+  const BIZ = {
+    nama: 'SN Printing',
+    alamat: 'Jl. Kauman Bokor RT 8 RW 9 Pagedangan Turen',
+    telp: '085158244827'
+  };
+
+  let cart = [];
+  let allTransaksi = [];
+  let allPelanggan = [];
+  let currentFilter = 'ALL';
+  let activeNota = null;
+
+  document.getElementById('inpTanggal').value = new Date().toISOString().split('T')[0];
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function rp(n) {
+    return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function switchTab(id, btn) {
+    ['tabBuat', 'tabRiwayat', 'tabPelanggan'].forEach(s => document.getElementById(s).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setItemMode(mode) {
+    document.getElementById('modeBannerBtn').classList.toggle('active', mode === 'banner');
+    document.getElementById('modeSatuanBtn').classList.toggle('active', mode === 'satuan');
+    document.getElementById('formBanner').classList.toggle('hidden', mode !== 'banner');
+    document.getElementById('formSatuan').classList.toggle('hidden', mode !== 'satuan');
+  }
+
+  function toggleChip(el) { el.classList.toggle('selected'); }
+
+  function addBannerItem() {
+    const nama = document.getElementById('bNama').value.trim() || 'Banner / Spanduk';
+    const p = parseFloat(document.getElementById('bPanjang').value) || 0;
+    const l = parseFloat(document.getElementById('bLebar').value) || 0;
+    const harga = parseFloat(document.getElementById('bHarga').value) || 0;
+    const qty = parseInt(document.getElementById('bQty').value) || 1;
+    const lem = parseFloat(document.getElementById('bLem').value) || 0;
+    const mata = parseInt(document.getElementById('bMataAyam').value) || 0;
+    if (p <= 0 || l <= 0) return showToast('Isi panjang & lebar banner');
+    const luas = +(p * l).toFixed(2);
+    const subtotalSatuan = Math.round(luas * harga) + lem + (mata * 500);
+    const subtotal = subtotalSatuan * qty;
+    const desc = `${p}x${l}m (${luas}m²) @${rp(harga)}${lem ? ' + Lem' : ''}${mata ? ` + ${mata} mata ayam` : ''} × ${qty}`;
+    cart.push({ nama, desc, qty, subtotal });
+    document.getElementById('bNama').value = '';
+    document.getElementById('bMataAyam').value = 0;
+    renderCart();
+  }
+
+  function addSatuanItem() {
+    const nama = document.getElementById('sNama').value.trim();
+    const qty = parseInt(document.getElementById('sQty').value) || 1;
+    const harga = parseFloat(document.getElementById('sHarga').value) || 0;
+    if (!nama || harga <= 0) return showToast('Isi nama barang & harga');
+    const finNodes = document.querySelectorAll('#finishingChips .chip.selected');
+    let finTotal = 0;
+    const finNames = [];
+    finNodes.forEach(n => {
+      finTotal += Number(n.dataset.price);
+      finNames.push(n.dataset.name);
+      n.classList.remove('selected');
+    });
+    const subtotal = (harga + finTotal) * qty;
+    const desc = `${qty} × ${rp(harga)}${finNames.length ? ' + ' + finNames.join(', ') : ''}`;
+    cart.push({ nama, desc, qty, subtotal });
+    document.getElementById('sNama').value = '';
+    document.getElementById('sHarga').value = '';
+    document.getElementById('sQty').value = 1;
+    renderCart();
+  }
+
+  function removeCart(i) { cart.splice(i, 1); renderCart(); }
+  function clearCart() { cart = []; renderCart(); }
+
+  function getCartTotal() { return cart.reduce((s, x) => s + Number(x.subtotal || 0), 0); }
+
+  function renderCart() {
+    const box = document.getElementById('cartList');
+    if (!cart.length) {
+      box.innerHTML = '<div class="empty">Belum ada item ditambahkan.</div>';
+    } else {
+      box.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+          <div>
+            <div class="cart-item-title">${item.nama}</div>
+            <div class="cart-item-sub">${item.desc}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="cart-item-price">${rp(item.subtotal)}</div>
+            <button style="border:none;background:none;color:#B91C1C;font-size:11px;cursor:pointer;padding:2px 0" onclick="removeCart(${i})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('cartTotal').textContent = rp(getCartTotal());
+  }
+
+  function setBayar(type) {
+    const total = getCartTotal();
+    if (type === 'lunas') document.getElementById('inpDibayar').value = total;
+    if (type === 'dp50') document.getElementById('inpDibayar').value = Math.round(total / 2);
+    if (type === 'piutang') document.getElementById('inpDibayar').value = 0;
+  }
+
+  async function loadData() {
+    showToast('Menyinkronkan data...');
+    try {
+      const res = await fetch(API_URL + '?action=getAll');
+      const data = await res.json();
+      if (data.status === 'success') {
+        allTransaksi = data.transaksi || [];
+        allPelanggan = data.pelanggan || [];
+        renderSummary();
+        renderTransaksi();
+        renderPelanggan();
+        showToast('Data berhasil disinkronkan');
+      }
+    } catch (e) {
+      showToast('Gagal memuat data dari Sheets');
+    }
+  }
+
+  function renderSummary() {
+    const omzet = allTransaksi.reduce((s, t) => s + Number(t.total || 0), 0);
+    const piutang = allTransaksi.reduce((s, t) => s + Number(t.sisa || 0), 0);
+    document.getElementById('statOmzet').textContent = rp(omzet);
+    document.getElementById('statPiutang').textContent = rp(piutang);
+  }
+
+  async function simpanNota() {
+    if (!cart.length) return showToast('Tambahkan minimal 1 item');
+    const btn = document.getElementById('btnSimpanNota');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    const payload = {
+      action: 'addTransaksi',
+      tanggal: document.getElementById('inpTanggal').value,
+      pelanggan: document.getElementById('inpPelanggan').value.trim() || 'Umum',
+      no_wa: document.getElementById('inpWa').value.trim(),
+      items: cart,
+      total: getCartTotal(),
+      dibayar: Number(document.getElementById('inpDibayar').value) || 0,
+      metode: document.getElementById('inpMetode').value,
+      jatuh_tempo: document.getElementById('inpJatuhTempo').value,
+      catatan: document.getElementById('inpCatatan').value.trim()
+    };
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      showToast('Nota tersimpan!');
+      cart = []; renderCart();
+      document.getElementById('inpPelanggan').value = '';
+      document.getElementById('inpWa').value = '';
+      document.getElementById('inpDibayar').value = 0;
+      document.getElementById('inpCatatan').value = '';
+      await loadData();
+    } catch (e) {
+      showToast('Gagal menyimpan nota');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Simpan Nota ke Google Sheets';
+    }
+  }
+
+  function setFilter(el) {
+    document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    currentFilter = el.dataset.filter;
+    renderTransaksi();
+  }
+
+  function renderTransaksi() {
+    const q = (document.getElementById('searchNota').value || '').toLowerCase();
+    const list = allTransaksi.filter(t => {
+      const matchQ = String(t.pelanggan || '').toLowerCase().includes(q) || String(t.id_nota || '').toLowerCase().includes(q);
+      if (!matchQ) return false;
+      if (currentFilter === 'BELUM') return Number(t.sisa) > 0;
+      if (currentFilter === 'Lunas') return t.status === 'Lunas';
+      return true;
+    });
+    const el = document.getElementById('listTransaksi');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">Tidak ada transaksi ditemukan.</div>';
+      return;
+    }
+    el.innerHTML = list.map(t => {
+      const stClass = t.status === 'Lunas' ? 'badge-lunas' : (t.status === 'DP' ? 'badge-dp' : 'badge-piutang');
+      const tgl = String(t.tanggal || '').slice(0, 10);
+      return `
+        <div class="nota-card">
+          <div class="nota-head">
+            <div>
+              <div class="nota-id">${t.id_nota} • ${tgl}</div>
+              <div class="nota-name">${t.pelanggan}</div>
+            </div>
+            <span class="badge ${stClass}">${t.status}</span>
+          </div>
+          <div class="nota-meta">
+            Total: <b>${rp(t.total)}</b> | Dibayar: ${rp(t.dibayar)}<br/>
+            Sisa Piutang: <b style="color:${Number(t.sisa) > 0 ? '#B91C1C' : '#15803D'}">${rp(t.sisa)}</b>
+          </div>
+          <div class="nota-actions">
+            ${Number(t.sisa) > 0 ? `<button class="btn btn-primary btn-sm" onclick="openCicilan('${t.id_nota}')">+ Bayar</button>` : ''}
+            <button class="btn btn-wa btn-sm" onclick="kirimWA('${t.id_nota}')">Kirim WA</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderPelanggan() {
+    document.getElementById('listPelanggan').innerHTML = allPelanggan
+      .map(p => `<option value="${p.nama}">`).join('');
+    const el = document.getElementById('listPelangganCards');
+    if (!allPelanggan.length) {
+      el.innerHTML = '<div class="empty">Belum ada data pelanggan.</div>';
+      return;
+    }
+    el.innerHTML = allPelanggan.map(p => `
+      <div class="nota-card">
+        <div class="nota-name">${p.nama}</div>
+        <div class="nota-meta">WA: ${p.no_wa || '-'}</div>
+      </div>
+    `).join('');
+  }
+
+  function openCicilan(idNota) {
+    activeNota = allTransaksi.find(t => String(t.id_nota) === String(idNota));
+    if (!activeNota) return;
+    document.getElementById('modalInfo').innerHTML = `<b>${activeNota.id_nota}</b> — ${activeNota.pelanggan}<br/>Sisa tagihan: <b>${rp(activeNota.sisa)}</b>`;
+    document.getElementById('mNominal').value = activeNota.sisa;
+    document.getElementById('modalCicilan').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modalCicilan').classList.add('hidden'); }
+
+  async function simpanCicilan() {
+    if (!activeNota) return;
+    const nominal = Number(document.getElementById('mNominal').value) || 0;
+    if (nominal <= 0) return showToast('Nominal tidak valid');
+    const btn = document.getElementById('btnSimpanCicilan');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'addCicilan',
+          id_nota: activeNota.id_nota,
+          nominal,
+          metode: document.getElementById('mMetode').value,
+          catatan: document.getElementById('mCatatan').value.trim()
+        })
+      });
+      closeModal();
+      showToast('Pembayaran tercatat!');
+      await loadData();
+    } catch (e) {
+      showToast('Gagal menyimpan pembayaran');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Simpan Pembayaran';
+    }
+  }
+
+  function kirimWA(idNota) {
+    const t = allTransaksi.find(x => String(x.id_nota) === String(idNota));
+    if (!t) return;
+    let itemsText = '';
+    try {
+      const items = typeof t.items_json === 'string' ? JSON.parse(t.items_json) : (t.items_json || []);
+      itemsText = items.map(i => `• ${i.nama} (${i.desc}) = ${rp(i.subtotal)}`).join('\n');
+    } catch (e) {}
+    const msg = `*${BIZ.nama}*\n${BIZ.alamat}\nTelp/WA: ${BIZ.telp}\n------------------------\nNo. Nota: *${t.id_nota}*\nTanggal: ${String(t.tanggal).slice(0,10)}\nPelanggan: *${t.pelanggan}*\n------------------------\n${itemsText}\n------------------------\nTotal: *${rp(t.total)}*\nDibayar: ${rp(t.dibayar)}\nSisa: *${rp(t.sisa)}*\nStatus: *${t.status}*\n\nTerima kasih atas pesanannya!`;
+    let phone = String(t.no_wa || '').replace(/[^0-9]/g, '');
+    if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+    const url = phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  loadData();
+</script>
+</body>
+</html>
